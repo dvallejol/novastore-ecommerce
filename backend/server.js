@@ -1,7 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 
 const { productoController, authController, pedidoController } = require('./src/infrastructure/config/dependencies');
 const createProductoRoutes = require('./src/infrastructure/adapters/inbound/http/routes/productoRoutes');

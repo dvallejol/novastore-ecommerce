@@ -1,14 +1,14 @@
-class ObtenerPedidosUseCase {
+const Pedido = require('../../../domain/entities/Pedido');
+
+class ProcesarCompraUseCase {
   constructor(pedidoRepository) {
     this.pedidoRepository = pedidoRepository;
   }
 
-  async execute(usuarioId = null) {
-    if (usuarioId) {
-      return await this.pedidoRepository.findByUsuarioId(usuarioId);
-    }
-    return await this.pedidoRepository.findAll();
+  async execute(datosCompra) {
+    const nuevoPedido = new Pedido(datosCompra);
+    return await this.pedidoRepository.createTransaction(nuevoPedido);
   }
 }
 
-module.exports = ObtenerPedidosUseCase;
+module.exports = ProcesarCompraUseCase;

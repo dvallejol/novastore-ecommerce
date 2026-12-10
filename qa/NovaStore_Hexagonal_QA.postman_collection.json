@@ -1,0 +1,161 @@
+{
+  "info": {
+    "name": "NovaStore Hexagonal - Suite QA ACA",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:3000/api" },
+    { "key": "producto_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Login Administrador (POST)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status HTTP es 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Retorna rol ADMIN (rol_id: 1)', () => {",
+              "    const json = pm.response.json();",
+              "    pm.expect(json.usuario.rol_id).to.eql(1);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@novastore.com\",\n  \"password\": \"admin123\"\n}"
+        },
+        "url": "{{base_url}}/auth/login"
+      }
+    },
+    {
+      "name": "2. Listar Catálogo Productos (GET)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status HTTP es 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('La respuesta es un arreglo de productos', () => {",
+              "    pm.expect(pm.response.json()).to.be.an('array');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/productos"
+      }
+    },
+    {
+      "name": "3. Crear Nuevo Producto (POST)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status HTTP es 201 Created', () => pm.response.to.have.status(201));",
+              "const data = pm.response.json();",
+              "pm.collectionVariables.set('producto_id', data.id);",
+              "pm.test('Producto creado contiene ID numérico', () => pm.expect(data.id).to.be.a('number'));"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Silla Ergonómica Gamer\",\n  \"categoria_id\": 1,\n  \"precio\": 890000,\n  \"descripcion\": \"Soporte lumbar ajustable y reposabrazos 4D.\",\n  \"imagen\": \"https://images.unsplash.com/photo-1598550476439-6847785fcea6?w=500\",\n  \"stock\": 10\n}"
+        },
+        "url": "{{base_url}}/productos"
+      }
+    },
+    {
+      "name": "4. Actualizar Producto Creado (PUT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status HTTP es 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Precio actualizado correctamente', () => {",
+              "    pm.expect(Number(pm.response.json().precio)).to.eql(850000);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"precio\": 850000,\n  \"stock\": 9\n}"
+        },
+        "url": "{{base_url}}/productos/{{producto_id}}"
+      }
+    },
+    {
+      "name": "5. Procesar Compra Transaccional (POST)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status HTTP es 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Calcula IVA 19% y genera número de orden', () => {",
+              "    const pedido = pm.response.json().pedido;",
+              "    pm.expect(pedido.numero_orden).to.include('ORD-');",
+              "    pm.expect(pedido.iva).to.eql(pedido.subtotal * 0.19);",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"usuario_id\": 2,\n  \"nombre_cliente\": \"Cliente Prueba\",\n  \"email_cliente\": \"cliente@novastore.com\",\n  \"items\": [\n    { \"producto_id\": 4, \"cantidad\": 2, \"precio_unitario\": 95000 }\n  ]\n}"
+        },
+        "url": "{{base_url}}/pedidos"
+      }
+    },
+    {
+      "name": "6. Eliminar Producto de Prueba (DELETE)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "pm.test('Status HTTP es 200 OK', () => pm.response.to.have.status(200));",
+              "pm.test('Confirma eliminación en JSON', () => {",
+              "    pm.expect(pm.response.json().mensaje).to.include('eliminado');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/productos/{{producto_id}}"
+      }
+    }
+  ]
+}
