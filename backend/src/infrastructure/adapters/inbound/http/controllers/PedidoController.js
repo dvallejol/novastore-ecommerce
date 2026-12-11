@@ -23,14 +23,15 @@ class PedidoController {
     }
   };
 
-  listarPorUsuario = async (req, res) => {
+listarPorUsuario = async (req, res) => {
     try {
-      const pedidos = await this.obtenerPedidosUseCase.execute(req.params.usuarioId);
+      const { usuarioId } = req.params;
+      const pedidos = await this.obtenerPedidosUseCase.executePorUsuario(Number(usuarioId));
       res.status(200).json(pedidos);
     } catch (error) {
       res.status(error.statusCode || 500).json({ error: error.message });
     }
-  };
+};
 
   cambiarEstado = async (req, res) => {
     try {

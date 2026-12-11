@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { LogIn, UserPlus } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { LogIn, UserPlus, Cpu } from 'lucide-react';
 import { api } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -14,6 +14,8 @@ export default function LoginPage() {
 
   const { iniciarSesion } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectUrl = searchParams.get('redirect');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -24,11 +26,15 @@ export default function LoginPage() {
       if (esRegistro) {
         const res = await api.registro({ nombre, email, password });
         iniciarSesion(res.usuario);
-        navigate('/');
+        navigate(redirectUrl || '/');
       } else {
         const res = await api.login({ email, password });
         iniciarSesion(res.usuario);
-        navigate(res.usuario.rol_id === 1 ? '/admin' : '/');
+        if (redirectUrl) {
+          navigate(redirectUrl);
+        } else {
+          navigate(res.usuario.rol_id === 1 ? '/admin' : '/');
+        }
       }
     } catch (err) {
       setError(err.message);
@@ -38,16 +44,19 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="container" style={{ maxWidth: '440px', paddingTop: '3rem', paddingBottom: '3rem' }}>
-      <div className="card" style={{ padding: '2rem', gap: '1.25rem' }}>
-        <div style={{ textAlign: 'center' }}>
-          <h1 style={{ fontSize: '1.6rem', fontWeight: 800 }}>
-            {esRegistro ? 'Crear Cuenta' : 'Iniciar Sesión'}
+    <div className="container" style={{ maxWidth: '450px', paddingTop: '3.5rem', paddingBottom: '4rem' }}>
+      <div className="card" style={{ padding: '2.25rem', gap: '1.35rem', borderColor: 'var(--border-glow)' }}>
+        <div style={{ textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.6rem' }}>
+          <div className="brand-icon" style={{ padding: '0.65rem' }}>
+            <Cpu size={26} color="#fff" />
+          </div>
+          <h1 style={{ fontSize: '1.65rem', fontWeight: 800 }}>
+            {esRegistro ? 'Crear Cuenta NovaStore' : 'Acceso a NovaStore'}
           </h1>
-          <p style={{ color: '#64748b', fontSize: '0.9rem', marginTop: '0.35rem' }}>
+          <p style={{ color: 'var(--text-muted)', fontSize: '0.88rem' }}>
             {esRegistro
-              ? 'Regístrate en NovaStore para gestionar tus pedidos'
-              : 'Ingresa con tus credenciales de cliente o administrador'}
+              ? 'Regístrate para realizar seguimiento en vivo a tus compras'
+              : 'Ingresa como cliente o administrador del inventario'}
           </p>
         </div>
 
@@ -56,7 +65,9 @@ export default function LoginPage() {
         <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
           {esRegistro && (
             <div>
-              <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Nombre completo</label>
+              <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+                Nombre completo
+              </label>
               <input
                 type="text"
                 required
@@ -69,19 +80,23 @@ export default function LoginPage() {
           )}
 
           <div>
-            <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Correo electrónico</label>
+            <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+              Correo electrónico
+            </label>
             <input
               type="email"
               required
               className="input"
-              placeholder="admin@novastore.com"
+              placeholder="cliente@novastore.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
           </div>
 
           <div>
-            <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Contraseña</label>
+            <label style={{ fontSize: '0.84rem', fontWeight: 600, color: 'var(--text-muted)' }}>
+              Contraseña
+            </label>
             <input
               type="password"
               required
@@ -92,14 +107,14 @@ export default function LoginPage() {
             />
           </div>
 
-          <button type="submit" disabled={cargando} className="btn btn-primary" style={{ marginTop: '0.5rem' }}>
+          <button type="submit" disabled={cargando} className="btn btn-cyan" style={{ marginTop: '0.4rem' }}>
             {esRegistro ? <UserPlus size={18} /> : <LogIn size={18} />}
-            {cargando ? 'Procesando...' : esRegistro ? 'Registrarme' : 'Entrar'}
+            {cargando ? 'Autenticando...' : esRegistro ? 'Crear mi cuenta' : 'Ingresar ahora'}
           </button>
         </form>
 
-        <div style={{ textAlign: 'center', fontSize: '0.9rem', color: '#475569' }}>
-          {esRegistro ? '¿Ya tienes una cuenta?' : '¿Aún no tienes cuenta?'}{' '}
+        <div style={{ textAlign: 'center', fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+          {esRegistro ? '¿Ya tienes cuenta?' : '¿No tienes cuenta todavía?'}{' '}
           <button
             type="button"
             onClick={() => {
@@ -109,12 +124,12 @@ export default function LoginPage() {
             style={{
               background: 'none',
               border: 'none',
-              color: 'var(--primary)',
+              color: '#22d3ee',
               fontWeight: 700,
               cursor: 'pointer',
             }}
           >
-            {esRegistro ? 'Inicia sesión' : 'Regístrate aquí'}
+            {esRegistro ? 'Inicia sesión' : 'Regístrate gratis'}
           </button>
         </div>
       </div>

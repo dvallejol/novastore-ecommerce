@@ -14,7 +14,10 @@ export default function MisPedidosPage() {
     if (!usuario) return;
     api
       .getPedidosUsuario(usuario.id)
-      .then((data) => setPedidos(data))
+      .then((data) => {
+        const lista = Array.isArray(data) ? data : data.pedidos || data.data || [];
+        setPedidos(lista);
+      })
       .catch((err) => setError(err.message))
       .finally(() => setCargando(false));
   }, [usuario]);
@@ -22,23 +25,29 @@ export default function MisPedidosPage() {
   if (!usuario) return <Navigate to="/login" replace />;
 
   const formatoCOP = (valor) =>
-    new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(valor);
+    new Intl.NumberFormat('es-CO', {
+      style: 'currency',
+      currency: 'COP',
+      maximumFractionDigits: 0,
+    }).format(valor);
 
   return (
-    <div className="container" style={{ paddingTop: '2rem', paddingBottom: '3rem' }}>
-      <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginBottom: '1.5rem' }}>
-        <PackageCheck size={28} color="#4f46e5" />
-        <h1 style={{ fontSize: '1.75rem', fontWeight: 800 }}>Historial de Mis Pedidos</h1>
+    <div className="container" style={{ paddingTop: '2.25rem', paddingBottom: '3.5rem' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '0.7rem', marginBottom: '1.5rem' }}>
+        <PackageCheck size={28} color="#22d3ee" />
+        <h1 style={{ fontSize: '1.8rem', fontWeight: 800 }}>Historial de Mis Pedidos</h1>
       </div>
 
       {error && <div className="alert alert-error">{error}</div>}
 
       {cargando ? (
-        <p style={{ color: '#64748b' }}>Consultando órdenes...</p>
+        <p style={{ color: 'var(--text-muted)' }}>Consultando órdenes en el servidor...</p>
       ) : pedidos.length === 0 ? (
-        <div className="card" style={{ padding: '2.5rem', textAlign: 'center', gap: '1rem', alignItems: 'center' }}>
-          <p style={{ color: '#64748b' }}>Aún no tienes órdenes registradas con tu cuenta.</p>
-          <Link to="/" className="btn btn-primary">Ir a comprar</Link>
+        <div className="card" style={{ padding: '3rem', textAlign: 'center', gap: '1rem', alignItems: 'center' }}>
+          <p style={{ color: 'var(--text-muted)' }}>Aún no has realizado compras con esta cuenta.</p>
+          <Link to="/" className="btn btn-primary">
+            Explorar Catálogo
+          </Link>
         </div>
       ) : (
         <div className="table-responsive">
@@ -49,23 +58,28 @@ export default function MisPedidosPage() {
                 <th>Fecha</th>
                 <th>Subtotal</th>
                 <th>IVA (19%)</th>
-                <th>Total</th>
+                <th>Total Pagado</th>
                 <th>Estado</th>
               </tr>
             </thead>
             <tbody>
-              {pedidos.map((ped) => (
-                <tr key={ped.id}>
-                  <td style={{ fontWeight: 700, color: 'var(--primary)' }}>{ped.numero_orden}</td>
-                  <td>{new Date(ped.fecha_pedido).toLocaleDateString('es-CO')}</td>
-                  <td>{formatoCOP(ped.subtotal)}</td>
-                  <td>{formatoCOP(ped.iva)}</td>
-                  <td style={{ fontWeight: 800 }}>{formatoCOP(ped.total)}</td>
-                  <td>
-                    <span className="stock-badge">{ped.estado || 'CONFIRMADO'}</span>
-                  </td>
-                </tr>
-              ))}
+              {pedidos.map((ped) => {
+                const fechaRaw = ped.fecha || ped.fecha_pedido;
+                return (
+                  <tr key={ped.id}>
+                    <td style={{ fontWeight: 800, color: '#22d3ee' }}>{ped.numero_orden}</td>
+                    <td style={{ color: 'var(--text-muted)' }}>
+                      {fechaRaw ? new Date(fechaRaw).toLocaleDateString('es-CO') : 'Hoy'}
+                    </td>
+                    <td>{formatoCOP(ped.subtotal)}</td>
+                    <td>{formatoCOP(ped.iva)}</td>
+                    <td style={{ fontWeight: 800 }}>{formatoCOP(ped.total)}</td>
+                    <td>
+                      <span className="stock-badge">{ped.estado || 'PAGADO'}</span>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

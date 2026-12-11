@@ -1,11 +1,26 @@
 import { NavLink, useNavigate } from 'react-router-dom';
-import { ShoppingCart, Package, ShieldCheck, LogOut, User, Store } from 'lucide-react';
+import {
+  ShoppingCart,
+  Package,
+  ShieldCheck,
+  LogOut,
+  User,
+  Cpu,
+  Search,
+  Heart,
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
 export default function Navbar() {
   const { usuario, esAdmin, cerrarSesion } = useAuth();
-  const { totalItems } = useCart();
+  const {
+    totalItems,
+    favoritos,
+    setDrawerAbierto,
+    busquedaGlobal,
+    setBusquedaGlobal,
+  } = useCart();
   const navigate = useNavigate();
 
   const handleLogout = () => {
@@ -13,55 +28,92 @@ export default function Navbar() {
     navigate('/login');
   };
 
+  const handleSearch = (e) => {
+    setBusquedaGlobal(e.target.value);
+    if (window.location.pathname !== '/') {
+      navigate('/');
+    }
+  };
+
   return (
     <header className="navbar">
       <div className="container navbar-inner">
         <NavLink to="/" className="brand">
-          <Store size={26} color="#818cf8" />
+          <div className="brand-icon">
+            <Cpu size={22} color="#fff" />
+          </div>
           Nova<span>Store</span>
         </NavLink>
+
+        <div className="nav-search">
+          <Search
+            size={16}
+            color="#94a3b8"
+            style={{ position: 'absolute', left: 14, top: '50%', transform: 'translateY(-50%)' }}
+          />
+          <input
+            type="text"
+            placeholder="Buscar laptops, monitores, periféricos..."
+            value={busquedaGlobal}
+            onChange={handleSearch}
+          />
+        </div>
 
         <nav className="nav-links">
           <NavLink to="/" className="nav-link">
             Catálogo
           </NavLink>
 
-          <NavLink to="/carrito" className="nav-link">
-            <ShoppingCart size={18} />
-            Carrito
-            {totalItems > 0 && <span className="badge-cart">{totalItems}</span>}
-          </NavLink>
-
           {usuario && (
             <NavLink to="/mis-pedidos" className="nav-link">
-              <Package size={18} />
+              <Package size={16} />
               Mis Pedidos
             </NavLink>
           )}
 
           {esAdmin && (
-            <NavLink to="/admin" className="nav-link" style={{ color: '#a5b4fc' }}>
-              <ShieldCheck size={18} />
-              Panel Admin
+            <NavLink to="/admin" className="nav-link" style={{ color: '#22d3ee' }}>
+              <ShieldCheck size={16} />
+              Admin
             </NavLink>
           )}
 
+          <button
+            type="button"
+            onClick={() => navigate('/?favoritos=1')}
+            className="icon-btn"
+            title="Lista de deseos"
+          >
+            <Heart size={18} color={favoritos.length > 0 ? '#f43f5e' : '#f8fafc'} />
+            {favoritos.length > 0 && <span className="badge-pill">{favoritos.length}</span>}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setDrawerAbierto(true)}
+            className="icon-btn"
+            title="Abrir carrito"
+          >
+            <ShoppingCart size={18} />
+            {totalItems > 0 && <span className="badge-pill">{totalItems}</span>}
+          </button>
+
           {usuario ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
-              <span style={{ fontSize: '0.85rem', color: '#94a3b8' }}>
-                Hola, <strong style={{ color: '#fff' }}>{usuario.nombre.split(' ')[0]}</strong>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', marginLeft: '0.25rem' }}>
+              <span style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                <strong style={{ color: '#fff' }}>{usuario.nombre.split(' ')[0]}</strong>
               </span>
               <button
                 onClick={handleLogout}
-                className="btn btn-outline"
-                style={{ padding: '0.4rem 0.75rem', color: '#fff', borderColor: '#334155' }}
+                className="icon-btn"
                 title="Cerrar sesión"
+                style={{ width: 38, height: 38 }}
               >
-                <LogOut size={16} />
+                <LogOut size={16} color="#fb7185" />
               </button>
             </div>
           ) : (
-            <NavLink to="/login" className="btn btn-primary" style={{ padding: '0.45rem 0.95rem' }}>
+            <NavLink to="/login" className="btn btn-primary" style={{ padding: '0.52rem 1rem' }}>
               <User size={16} />
               Ingresar
             </NavLink>

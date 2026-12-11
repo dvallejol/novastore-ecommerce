@@ -47,13 +47,23 @@ class MySQLPedidoRepository extends PedidoRepositoryPort {
     }
   }
 
-  async findAll() {
-    const [rows] = await this.pool.query('SELECT * FROM pedidos ORDER BY fecha DESC');
+ async findAll() {
+    const [rows] = await this.pool.query(
+      `SELECT id, numero_orden, usuario_id, nombre_cliente, email_cliente, subtotal, iva, total, estado, fecha
+       FROM pedidos
+       ORDER BY id DESC`
+    );
     return rows;
   }
 
   async findByUsuarioId(usuarioId) {
-    const [rows] = await this.pool.query('SELECT * FROM pedidos WHERE usuario_id = ? ORDER BY fecha DESC', [usuarioId]);
+    const [rows] = await this.pool.query(
+      `SELECT id, numero_orden, usuario_id, nombre_cliente, email_cliente, subtotal, iva, total, estado, fecha
+       FROM pedidos
+       WHERE usuario_id = ?
+       ORDER BY id DESC`,
+      [usuarioId]
+    );
     return rows;
   }
 

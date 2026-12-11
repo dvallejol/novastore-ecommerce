@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import Navbar from './components/Navbar';
+import CartDrawer from './components/CartDrawer';
+import Footer from './components/Footer';
 import CatalogoPage from './pages/CatalogoPage';
 import DetalleProductoPage from './pages/DetalleProductoPage';
 import CarritoPage from './pages/CarritoPage';
@@ -16,6 +18,7 @@ export default function App() {
         <BrowserRouter>
           <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
             <Navbar />
+            <CartDrawer />
             <main style={{ flex: 1 }}>
               <Routes>
                 <Route path="/" element={<CatalogoPage />} />
@@ -26,9 +29,7 @@ export default function App() {
                 <Route path="/admin" element={<AdminPage />} />
               </Routes>
             </main>
-            <footer className="footer">
-              NovaStore E-Commerce © 2026 — Arquitectura Hexagonal & SOLID · Diego Vallejo & Johanna Camacho
-            </footer>
+            <Footer />
           </div>
         </BrowserRouter>
       </CartProvider>
