@@ -25,11 +25,11 @@ export default function LoginPage() {
     try {
       if (esRegistro) {
         const res = await api.registro({ nombre, email, password });
-        iniciarSesion(res.usuario);
+        iniciarSesion(res.usuario, res.token);
         navigate(redirectUrl || '/');
       } else {
         const res = await api.login({ email, password });
-        iniciarSesion(res.usuario);
+        iniciarSesion(res.usuario, res.token);
         if (redirectUrl) {
           navigate(redirectUrl);
         } else {
